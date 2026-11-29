@@ -22,7 +22,7 @@ jobs:
       CIBLE: maj.yml
       BASE: maj.yml
       BASE_H: "22:35"
-      BASE_J: "12345"
+      BASE_J: "1234567"
     steps:
       - name: Rattrapage
         # tâches qui ne dépendent que de la programmation de GitHub (parfois en retard, rarement oubliée) : si le dernier créneau
@@ -46,7 +46,7 @@ jobs:
               echo "::warning::$nom : créneau de $(date -u -d "@$slot" +%d/%m\ %H:%M) UTC sans passage, relancée"
             else echo "::error::$nom : créneau manqué et relance impossible"; fi
           done <<'EOF'
-          Base du soir|maj.yml|22:35|12345|-f inputs[soir]=1 -f inputs[mode]=complet
+          Base du soir|maj.yml|22:35|1234567|-f inputs[soir]=1 -f inputs[mode]=complet
           Archive|archive.yml|23:55|1234567|
           Sortie|sortie.yml|00:47|1234567|
           Tests|tests.yml|02:13|1234567|

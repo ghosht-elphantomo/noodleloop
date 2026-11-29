@@ -1,12 +1,12 @@
 name: Mise à jour
 # nom du passage (lisible dans la liste des passages et par le rattrapage de Cadence) : base du soir programmée ou lancée à son heure
 # par la Cadence (heure=1), base du soir relancée par le rattrapage, mise à jour complète lancée à la main, ou relevé des 15 min
-run-name: ${{ github.event.schedule == '35 22 * * 1-5' && 'Base du soir' || (github.event_name == 'workflow_dispatch' && inputs.soir == '1') && (inputs.heure == '1' && 'Base du soir' || 'Base du soir (rattrapage)') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'complet') && 'Mise à jour complète' || 'Relevé' }}
+run-name: ${{ github.event.schedule == '35 22 * * *' && 'Base du soir' || (github.event_name == 'workflow_dispatch' && inputs.soir == '1') && (inputs.heure == '1' && 'Base du soir' || 'Base du soir (rattrapage)') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'complet') && 'Mise à jour complète' || 'Relevé' }}
 
 on:
   schedule:
     - cron: "*/15 * * * *"
-    - cron: "35 22 * * 1-5"
+    - cron: "35 22 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -31,7 +31,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ (github.event.schedule == '35 22 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.soir == '1')) && 'maj-soir' || (((github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'rapide')) && 'maj-rapide' || 'maj-complet') }}
+  group: ${{ (github.event.schedule == '35 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.soir == '1')) && 'maj-soir' || (((github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'rapide')) && 'maj-rapide' || 'maj-complet') }}
   cancel-in-progress: false
 
 jobs:
@@ -46,7 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EV: ${{ github.event_name }}
           QUI: ${{ github.triggering_actor }}
-          SOIR: ${{ (github.event.schedule == '35 22 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.soir == '1')) && '1' || '0' }}
+          SOIR: ${{ (github.event.schedule == '35 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.soir == '1')) && '1' || '0' }}
         run: |
           go=1
           if [ "$EV" = schedule ] && [ "$SOIR" != 1 ]; then
@@ -80,14 +80,14 @@ jobs:
     needs: porte
     if: needs.porte.outputs.go == '1'
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ ((github.event_name == 'schedule' && github.event.schedule != '35 22 * * 1-5') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'rapide')) && 30 || 120 }}
+    timeout-minutes: ${{ ((github.event_name == 'schedule' && github.event.schedule != '35 22 * * *') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'rapide')) && 30 || 120 }}
     env:
       K1: ${{ secrets.K1 }}
       K2: ${{ secrets.K2 }}
       D1: ${{ secrets.D1 }}
       ESSAI: ${{ github.event_name == 'workflow_dispatch' && inputs.essai || '0' }}
-      SOIR: ${{ (github.event.schedule == '35 22 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.soir == '1')) && '1' || '0' }}
-      MODE: ${{ (github.event.schedule == '35 22 * * 1-5' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'complet' || inputs.soir == '1'))) && 'eod' || 'live' }}
+      SOIR: ${{ (github.event.schedule == '35 22 * * *' || (github.event_name == 'workflow_dispatch' && inputs.soir == '1')) && '1' || '0' }}
+      MODE: ${{ (github.event.schedule == '35 22 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'complet' || inputs.soir == '1'))) && 'eod' || 'live' }}
       M: /tmp/c/automatisations/moteur
       GH_TOKEN: ${{ github.token }}
     steps:
