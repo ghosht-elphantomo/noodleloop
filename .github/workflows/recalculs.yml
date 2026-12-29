@@ -9,6 +9,10 @@ on:
         type: choice
         options: ["0", "1"]
         default: "0"
+      # noms à rejouer seuls, séparés par des virgules (vide : tous)
+      seuls:
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -25,6 +29,7 @@ env:
   K5: ${{ secrets.K5 }}
   D1: ${{ secrets.D1 }}
   ESSAI: ${{ github.event_name == 'workflow_dispatch' && inputs.essai || '0' }}
+  RECALCULS_SEULS: ${{ github.event_name == 'workflow_dispatch' && inputs.seuls || '' }}
   M: /tmp/c/automatisations/moteur
 
 jobs:
