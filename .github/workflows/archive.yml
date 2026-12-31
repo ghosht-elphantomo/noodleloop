@@ -25,8 +25,14 @@ env:
   M: /tmp/c/automatisations/moteur
 
 jobs:
+  machine:
+    uses: ./.github/workflows/machine.yml
+    with:
+      voulu: ubuntu-26.04
   a:
-    runs-on: ubuntu-26.04
+    needs: machine
+    if: ${{ !cancelled() }}
+    runs-on: ${{ needs.machine.outputs.nom || 'ubuntu-26.04' }}
     timeout-minutes: 20
     steps:
       - name: Préparation

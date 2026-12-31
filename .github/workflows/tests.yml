@@ -33,8 +33,12 @@ env:
   M: /tmp/c/automatisations/moteur
 
 jobs:
+  machine:
+    uses: ./.github/workflows/machine.yml
   a:
-    runs-on: ubuntu-24.04
+    needs: machine
+    if: ${{ !cancelled() }}
+    runs-on: ${{ needs.machine.outputs.nom || 'ubuntu-24.04' }}
     timeout-minutes: 230
     env:
       GH_TOKEN: ${{ github.token }}

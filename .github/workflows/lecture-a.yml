@@ -33,8 +33,12 @@ env:
   M: /tmp/c/automatisations/moteur
 
 jobs:
+  machine:
+    uses: ./.github/workflows/machine.yml
   a:
-    runs-on: ubuntu-24.04
+    needs: machine
+    if: ${{ !cancelled() }}
+    runs-on: ${{ needs.machine.outputs.nom || 'ubuntu-24.04' }}
     timeout-minutes: 20
     outputs:
       shards: ${{ steps.n.outputs.shards }}
@@ -63,8 +67,9 @@ jobs:
           retention-days: 1
 
   b:
-    needs: a
-    runs-on: ubuntu-24.04
+    needs: [machine, a]
+    if: ${{ !cancelled() && needs.a.result == 'success' }}
+    runs-on: ${{ needs.machine.outputs.nom || 'ubuntu-24.04' }}
     timeout-minutes: 80
     env:
       SHA: ${{ needs.a.outputs.sha }}
@@ -90,8 +95,9 @@ jobs:
           retention-days: 1
 
   c:
-    needs: a
-    runs-on: ubuntu-24.04
+    needs: [machine, a]
+    if: ${{ !cancelled() && needs.a.result == 'success' }}
+    runs-on: ${{ needs.machine.outputs.nom || 'ubuntu-24.04' }}
     timeout-minutes: 80
     strategy:
       fail-fast: false
@@ -128,9 +134,9 @@ jobs:
           retention-days: 1
 
   d:
-    needs: [a, b, c]
+    needs: [machine, a, b, c]
     if: ${{ always() && needs.a.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ needs.machine.outputs.nom || 'ubuntu-24.04' }}
     timeout-minutes: 90
     env:
       SHA: ${{ needs.a.outputs.sha }}

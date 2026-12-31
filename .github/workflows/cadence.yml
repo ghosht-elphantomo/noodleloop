@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   a:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 355
     env:
       GH_TOKEN: ${{ github.token }}

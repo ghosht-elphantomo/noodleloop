@@ -36,11 +36,18 @@ concurrency:
 
 jobs:
   porte:
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
       go: ${{ steps.g.outputs.go }}
+      machine: ${{ steps.m.outputs.nom }}
     steps:
+      - id: m
+        # (même règle que machine.yml, ici sans travail de plus : le relevé des cours n'attend pas)
+        run: |
+          n=ubuntu-24.04; l=$(curl -fsS -m 8 https://raw.githubusercontent.com/actions/runner-images/main/README.md 2> /dev/null) || l=""
+          case "$l" in *'`ubuntu-latest`'*) case "$l" in *"\`$n\`"*) ;; *) n=ubuntu-latest;; esac;; esac
+          echo "nom=$n" >> "$GITHUB_OUTPUT"
       - id: g
         env:
           GH_TOKEN: ${{ github.token }}
@@ -79,7 +86,7 @@ jobs:
   maj:
     needs: porte
     if: needs.porte.outputs.go == '1'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ needs.porte.outputs.machine || 'ubuntu-24.04' }}
     timeout-minutes: ${{ ((github.event_name == 'schedule' && github.event.schedule != '35 22 * * *') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'rapide')) && 30 || 120 }}
     env:
       K1: ${{ secrets.K1 }}
