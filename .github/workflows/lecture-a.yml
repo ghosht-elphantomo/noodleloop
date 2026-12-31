@@ -47,7 +47,12 @@ jobs:
           [ -n "$D1" ] || { echo "::error::préparation (2)"; exit 1; }
           [[ "$D1" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::préparation (2b)"; exit 1; }
           if [ -n "${K2:-}" ]; then c2=$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K2" "https://api.github.com/repos/$D1" || true); [ "$c2" = 200 ] || echo "::warning::préparation (4-$c2)"; fi
-          git clone -q --depth 1 "https://x-access-token:${K1}@github.com/${D1}.git" /tmp/c > /dev/null 2>&1 || { echo "::error::préparation (3-$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K1" "https://api.github.com/repos/$D1" || true))"; exit 1; }
+          t=""; [ "${RUNNER_OS:-}" = Linux ] && t="timeout 90"
+          for i in 1 2 3; do
+            rm -rf /tmp/c; GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=20 $t git clone -q --depth 1 "https://x-access-token:${K1}@github.com/${D1}.git" /tmp/c > /dev/null 2>&1 && break
+            [ "$i" = 1 ] && echo "::notice::préparation (5)"; sleep $((i * 5))
+          done
+          [ -d /tmp/c/automatisations ] || { echo "::error::préparation (3-$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K1" "https://api.github.com/repos/$D1" || true))"; exit 1; }
       - name: Étape 1
         id: n
         run: bash "$M/etape.sh" A 1
@@ -60,7 +65,7 @@ jobs:
   b:
     needs: a
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 80
     env:
       SHA: ${{ needs.a.outputs.sha }}
     steps:
@@ -70,7 +75,12 @@ jobs:
           [ -n "$D1" ] || { echo "::error::préparation (2)"; exit 1; }
           [[ "$D1" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::préparation (2b)"; exit 1; }
           if [ -n "${K2:-}" ]; then c2=$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K2" "https://api.github.com/repos/$D1" || true); [ "$c2" = 200 ] || echo "::warning::préparation (4-$c2)"; fi
-          git clone -q --depth 1 "https://x-access-token:${K1}@github.com/${D1}.git" /tmp/c > /dev/null 2>&1 || { echo "::error::préparation (3-$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K1" "https://api.github.com/repos/$D1" || true))"; exit 1; }
+          t=""; [ "${RUNNER_OS:-}" = Linux ] && t="timeout 90"
+          for i in 1 2 3; do
+            rm -rf /tmp/c; GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=20 $t git clone -q --depth 1 "https://x-access-token:${K1}@github.com/${D1}.git" /tmp/c > /dev/null 2>&1 && break
+            [ "$i" = 1 ] && echo "::notice::préparation (5)"; sleep $((i * 5))
+          done
+          [ -d /tmp/c/automatisations ] || { echo "::error::préparation (3-$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K1" "https://api.github.com/repos/$D1" || true))"; exit 1; }
       - name: Étape 2
         run: bash "$M/etape.sh" A 2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
@@ -98,7 +108,12 @@ jobs:
           [ -n "$D1" ] || { echo "::error::préparation (2)"; exit 1; }
           [[ "$D1" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::préparation (2b)"; exit 1; }
           if [ -n "${K2:-}" ]; then c2=$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K2" "https://api.github.com/repos/$D1" || true); [ "$c2" = 200 ] || echo "::warning::préparation (4-$c2)"; fi
-          git clone -q --depth 1 "https://x-access-token:${K1}@github.com/${D1}.git" /tmp/c > /dev/null 2>&1 || { echo "::error::préparation (3-$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K1" "https://api.github.com/repos/$D1" || true))"; exit 1; }
+          t=""; [ "${RUNNER_OS:-}" = Linux ] && t="timeout 90"
+          for i in 1 2 3; do
+            rm -rf /tmp/c; GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=20 $t git clone -q --depth 1 "https://x-access-token:${K1}@github.com/${D1}.git" /tmp/c > /dev/null 2>&1 && break
+            [ "$i" = 1 ] && echo "::notice::préparation (5)"; sleep $((i * 5))
+          done
+          [ -d /tmp/c/automatisations ] || { echo "::error::préparation (3-$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K1" "https://api.github.com/repos/$D1" || true))"; exit 1; }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
           name: a1
@@ -128,7 +143,12 @@ jobs:
           [ -n "$D1" ] || { echo "::error::préparation (2)"; exit 1; }
           [[ "$D1" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::préparation (2b)"; exit 1; }
           if [ -n "${K2:-}" ]; then c2=$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K2" "https://api.github.com/repos/$D1" || true); [ "$c2" = 200 ] || echo "::warning::préparation (4-$c2)"; fi
-          git clone -q --depth 1 "https://x-access-token:${K1}@github.com/${D1}.git" /tmp/c > /dev/null 2>&1 || { echo "::error::préparation (3-$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K1" "https://api.github.com/repos/$D1" || true))"; exit 1; }
+          t=""; [ "${RUNNER_OS:-}" = Linux ] && t="timeout 90"
+          for i in 1 2 3; do
+            rm -rf /tmp/c; GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=20 $t git clone -q --depth 1 "https://x-access-token:${K1}@github.com/${D1}.git" /tmp/c > /dev/null 2>&1 && break
+            [ "$i" = 1 ] && echo "::notice::préparation (5)"; sleep $((i * 5))
+          done
+          [ -d /tmp/c/automatisations ] || { echo "::error::préparation (3-$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $K1" "https://api.github.com/repos/$D1" || true))"; exit 1; }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
           name: a1
