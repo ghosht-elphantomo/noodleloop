@@ -32,8 +32,12 @@ defaults:
     shell: bash
 
 jobs:
+  machine:
+    uses: ./.github/workflows/machine.yml
   a:
-    runs-on: ${{ inputs.machine == '2' && 'macos-latest' || inputs.machine == '3' && 'windows-latest' || 'ubuntu-24.04' }}
+    needs: machine
+    if: ${{ !cancelled() }}
+    runs-on: ${{ inputs.machine == '2' && 'macos-latest' || inputs.machine == '3' && 'windows-latest' || needs.machine.outputs.nom || 'ubuntu-24.04' }}
     timeout-minutes: 90
     steps:
       - name: Préparation

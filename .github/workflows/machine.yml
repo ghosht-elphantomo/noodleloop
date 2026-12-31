@@ -1,0 +1,30 @@
+name: Machine
+
+# système demandé aux machines de GitHub : celui qui est voulu tant que la liste officielle le nomme, sinon le plus récent (un système est retiré
+# environ quatre ans après sa sortie ; un travail qui demande un système retiré attend, puis échoue)
+on:
+  workflow_call:
+    inputs:
+      voulu:
+        type: string
+        default: ubuntu-24.04
+    outputs:
+      nom:
+        value: ${{ jobs.m.outputs.nom }}
+
+permissions: {}
+
+jobs:
+  m:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      nom: ${{ steps.s.outputs.nom }}
+    steps:
+      - id: s
+        env:
+          V: ${{ inputs.voulu }}
+        run: |
+          n=$V; l=$(curl -fsS -m 20 --retry 2 https://raw.githubusercontent.com/actions/runner-images/main/README.md 2> /dev/null) || l=""
+          case "$l" in *'`ubuntu-latest`'*) case "$l" in *"\`$V\`"*) ;; *) n=ubuntu-latest; echo "::warning::$V n'est plus proposé : ubuntu-latest";; esac;; esac
+          echo "nom=$n" >> "$GITHUB_OUTPUT"
